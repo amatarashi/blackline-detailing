@@ -18,7 +18,7 @@ const alts = [
   "Кожаное сиденье",
   "Капли воды на лаке",
   "Оклейка фары",
-  "Пенная мойка Audi",
+  "Мойка колеса Porsche",
   "Porsche после комплексного ухода",
 ];
 const book = (i) =>
@@ -44,7 +44,7 @@ function serviceInfo(i) {
   const [name, price, , description, steps] = services[i];
   return `<h3 id="title">${name}</h3><p>${description}</p><ol>${steps.map((step) => `<li>${step}</li>`).join("")}</ol><div class="reserve"><strong>от ${price} BYN</strong>${book(i)}</div>`;
 }
-const pictures = ["buff", "seat", "water", 3, 4, "carrera"];
+const pictures = ["polish", "seat", "water", "ppf", "foam", "carrera"];
 const goals = [
   "Вернуть блеск кузову",
   "Очистить салон",
@@ -54,12 +54,12 @@ const goals = [
   "Обновить кузов и салон",
 ];
 const picker = $("#goals");
-services.forEach(([name, price], i) => {
+services.forEach(([name, price, short], i) => {
   select.add(new Option(name, name));
   picker.add(new Option(goals[i], i));
   $("#list").insertAdjacentHTML(
     "beforeend",
-    `<button aria-controls="preview"><span>${name}</span><small>от ${price} BYN</small></button>`,
+    `<button aria-haspopup="dialog"><span class="visual">${img(pictures[i], "")}</span><span class="service-name">${name}</span><small>от ${price} BYN</small><span class="description">${short}</span></button>`,
   );
 });
 function choose(i, sync = true) {
@@ -68,50 +68,62 @@ function choose(i, sync = true) {
     select.dispatchEvent(new Event("input", { bubbles: true }));
     estimate();
   }
-  const [name, price, short] = services[i];
-  const buttons = all("#list button");
-  buttons.forEach((b, k) => b.setAttribute("aria-pressed", i === k));
+  const [name, price] = services[i];
   picker.value = i;
-  $("#preview").innerHTML =
-    img(pictures[i], alts[i]) +
-    `<h3>${name}</h3><p>${short}</p><div class="line"><button class="under" aria-haspopup="dialog">Состав работ</button>${book(i)}</div>`;
-  $("#preview button").onclick = () => show(serviceInfo(i));
   $("#result").innerHTML = `${name}<small>от ${price} BYN</small>`;
   $("#guide a").dataset.book = i;
 }
-all("#list button").forEach((b, i) => (b.onclick = () => choose(i)));
+all("#list button").forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      choose(i);
+      show(img(pictures[i], alts[i]) + serviceInfo(i));
+    }),
+);
+$("#compact").onclick = () => {
+  const compact = $("#list").classList.toggle("compact");
+  $("#compact").setAttribute("aria-pressed", compact);
+  $("#compact").textContent = compact ? "Показать фото" : "Краткий прайс";
+};
 picker.onchange = () => choose(+picker.value);
 choose(0, false);
 const phases = [
   [
-    "Сколько лака можно снять при полировке?",
+    "Диагностика автомобиля",
     "Измеряем толщину покрытия в нескольких точках. Если деталь перекрашивали, учитываем это при выборе пасты и круга.",
     "gauge",
     "Замер толщины покрытия",
   ],
   [
-    "Как подбираем пасту?",
-    "На небольшом участке проверяем результат мягкой полировки. Если следы остались, обсуждаем, какие дефекты можно убрать без лишнего риска для покрытия.",
-    "buff",
+    "Подготовка поверхности",
+    "Удаляем дорожный налёт и обезжириваем кузов. На небольшом участке проверяем, какая паста убирает следы моек с минимальным воздействием на лак.",
+    "polish",
     "Тестовая полировка",
   ],
   [
-    "Что видно под лампой?",
+    "Финальный контроль",
     "Меняем направление света и проверяем лак под разными углами. Так видны мелкие круговые следы, которые легко пропустить при дневном свете.",
-    "check",
+    "inspect",
     "Контроль лака",
   ],
 ];
-function phase(i) {
-  all("#phases button").forEach((b, k) =>
-    b.setAttribute("aria-pressed", i === k),
+
+const phaseButtons = all("#phases button");
+phases.forEach(([title, copy, id, alt], i) => {
+  $("#story").insertAdjacentHTML(
+    "beforeend",
+    `<div><span class="phase-number">0${i + 1}</span><h3>${title}</h3><p>${copy}</p></div>`,
   );
-  const [title, copy, id, alt] = phases[i];
-  $("#story").innerHTML = `<h3>${title}</h3><p>${copy}</p>`;
-  $("#process").src = "assets/images/" + id + ".webp";
-  $("#process").alt = alt;
+  $("#process").insertAdjacentHTML("beforeend", img(id, alt));
+  phaseButtons[i].onclick = () => phase(i);
+});
+function phase(i) {
+  phaseButtons.forEach((b, k) => {
+    b.setAttribute("aria-pressed", i === k);
+    $("#story").children[k].setAttribute("aria-hidden", i !== k);
+    $("#process").children[k].setAttribute("aria-hidden", i !== k);
+  });
 }
-all("#phases button").forEach((b, i) => (b.onclick = () => phase(i)));
 phase(0);
 function show(content) {
   $("article").innerHTML = content;
@@ -119,8 +131,14 @@ function show(content) {
   dialog.scrollTop = 0;
 }
 document.addEventListener("click", (e) => {
-  const a = e.target.closest("[data-book]");
-  if (a) {
+  const a = e.target.closest('a[href^="#"]');
+  if (
+    a &&
+    (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented)
+  )
+    return;
+  if (a) trackDestination(a.hash);
+  if (a?.hasAttribute("data-book")) {
     e.preventDefault();
     if (location.hash !== "#contact") history.pushState(null, "", "#contact");
     select.value = services[a.dataset.book][0];
@@ -128,10 +146,10 @@ document.addEventListener("click", (e) => {
     estimate();
     dialog.close();
 
-    form.elements.name.focus({ preventScroll: true });
-    form.scrollIntoView({
-      block: form.offsetHeight > innerHeight - 100 ? "start" : "center",
-    });
+    form.focus({ preventScroll: true });
+    const contact = $("#contact");
+    const fits = contact.offsetHeight <= innerHeight - $("header").offsetHeight;
+    (fits ? contact : form).scrollIntoView({ block: "start" });
   }
   if (e.target.matches(".close")) e.target.closest("dialog").close();
   if (e.target.matches("dialog")) {
@@ -164,7 +182,34 @@ $("header").onfocusout = (e) => {
   if (!$("header").contains(e.relatedTarget)) toggle(false);
 };
 const links = all("header nav a");
+let destination, settleTimer;
+function markCurrent(current) {
+  for (const a of links) {
+    if (a === current && !a.hasAttribute("aria-current"))
+      a.setAttribute("aria-current", "location");
+    else if (a !== current) a.removeAttribute("aria-current");
+  }
+}
+function trackDestination(hash) {
+  destination = hash;
+  markCurrent(
+    links.find((a) => a.hash === (hash === "#guide" ? "#services" : hash)),
+  );
+  scrollState();
+}
+function finishScroll() {
+  if (!destination) return;
+  clearTimeout(settleTimer);
+  destination = null;
+  scrollState();
+}
 function scrollState() {
+  // Keep the clicked section active until scrolling settles, even on repeated clicks.
+  if (destination) {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(finishScroll, 150);
+    return;
+  }
   const bottom =
     scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const current = bottom
@@ -174,19 +219,25 @@ function scrollState() {
           $(a.hash).getBoundingClientRect().top <=
           $("header").offsetHeight + 30,
       );
-  for (const a of links) {
-    if (a === current && !a.hasAttribute("aria-current"))
-      a.setAttribute("aria-current", "location");
-    else if (a !== current) a.removeAttribute("aria-current");
-  }
+  markCurrent(current);
 }
+for (const event of ["wheel", "touchstart"])
+  addEventListener(event, finishScroll, { passive: true });
+addEventListener("keydown", (e) => {
+  if (
+    ["PageDown", "PageUp", "Home", "End", "ArrowUp", "ArrowDown", " "].includes(
+      e.key,
+    )
+  )
+    finishScroll();
+});
 addEventListener("scroll", scrollState, { passive: true });
 addEventListener("resize", scrollState);
 scrollState();
 const gallery = [
-  ["carrera", "Porsche 911", 1],
-  ["seat", "Салон Porsche 911", 2],
   ["silver1860", "Porsche 911 Turbo S", 1],
+  ["seat", "Салон Porsche 911", 2],
+  ["carrera", "Porsche 911", 1],
   [8, "Оптика Porsche", 1],
   [9, "Салон Porsche 911", 2],
   [7, "Mercedes-Benz", 3],
@@ -218,6 +269,7 @@ function expandPhotos(expanded) {
 more.onclick = () => {
   const expand = more.getAttribute("aria-expanded") !== "true";
   expandPhotos(expand);
+  trackDestination("#work");
   if (expand) all("#photos button")[2].focus();
   else $("#work").scrollIntoView();
 };
@@ -236,12 +288,21 @@ function filter(n) {
         `<button aria-haspopup="dialog"><span class="frame">${img(id, name, true)}</span><span class="caption">${name}<small>${categories[c]}</small></span></button>`,
     )
     .join("");
+  $("#film").replaceChildren(
+    ...visible.map(([id, name], i) => {
+      const button = document.createElement("button");
+      button.setAttribute("aria-label", i + 1 + ". " + name);
+      button.innerHTML = img(id, "");
+      button.onclick = () => slide(i);
+      return button;
+    }),
+  );
   expandPhotos(false);
   all(".grid button").forEach(
     (b, i) =>
       (b.onclick = () => {
-        slide(i);
         zoom.showModal();
+        slide(i);
       }),
   );
 }
@@ -288,15 +349,42 @@ $(".questions button").setAttribute("aria-expanded", true);
 function slide(i) {
   photo = (i + visible.length) % visible.length;
   const [id, name, c] = visible[photo];
-  $("#zoom img")
-    .getAnimations()
-    .forEach((a) => a.cancel());
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    $("#zoom img").animate([{ opacity: 0.55 }, { opacity: 1 }], {
-      duration: 180,
-    });
-  $("#zoom img").src = "assets/images/" + id + ".webp";
-  $("#zoom img").alt = name;
+  const image = $("#zoom .viewer > img");
+  const previous =
+    image.complete && image.naturalWidth ? image.cloneNode() : null;
+  image.src = "assets/images/" + id + ".webp";
+  image.alt = name;
+  zoom.querySelector(".previous-frame")?.remove();
+  if (
+    zoom.open &&
+    zoom.dataset.viewing &&
+    previous &&
+    previous.src !== image.src &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    previous.className = "previous-frame";
+    previous.alt = "";
+    image.after(previous);
+    image
+      .decode()
+      .then(() => {
+        if (!previous.isConnected) return;
+        const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 240,
+          fill: "forwards",
+          easing: "ease-out",
+        });
+        fade.onfinish = () => previous.remove();
+      })
+      .catch(() => previous.remove());
+  }
+  zoom.dataset.viewing = "true";
+  const strip = $("#film");
+  const selected = strip.children[photo];
+  for (const button of strip.children)
+    button.setAttribute("aria-pressed", button === selected);
+  strip.scrollLeft =
+    selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
   $("#zoom span").textContent = name + " · " + categories[c];
   $("#zoom b").textContent =
     String(photo + 1).padStart(2, "0") +
@@ -307,15 +395,21 @@ function controls(el, change) {
   el.querySelector(".prev").onclick = () => change(-1);
   el.querySelector(".next").onclick = () => change(1);
   el.onkeydown = (e) => {
-    if (["ArrowLeft", "ArrowRight"].includes(e.key))
+    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
       change(e.key === "ArrowLeft" ? -1 : 1);
+      if (e.target.closest("#film"))
+        $("#film").children[photo].focus({ preventScroll: true });
+    }
   };
   let x, y;
-  el.ontouchstart = (e) => {
-    x = e.touches[0].clientX;
+  const surface = el.querySelector(".viewer > img");
+  surface.ontouchstart = (e) => {
+    x = e.touches.length === 1 ? e.touches[0].clientX : null;
     y = e.touches[0].clientY;
   };
-  el.ontouchend = (e) => {
+  surface.ontouchend = (e) => {
+    if (x === null || e.touches.length) return;
     const t = e.changedTouches[0],
       dx = t.clientX - x;
     if (Math.abs(dx) > Math.max(45, Math.abs(t.clientY - y)))
@@ -323,6 +417,11 @@ function controls(el, change) {
   };
 }
 controls(zoom, (d) => slide(photo + d));
+zoom.onclose = () => {
+  delete zoom.dataset.viewing;
+  zoom.querySelector(".previous-frame")?.remove();
+};
+const comparison = $("#compare");
 const range = $("#compare input");
 const before = $("#compare img+img"),
   handle = $("#compare i");
@@ -332,26 +431,45 @@ function setComparison(value) {
   range.value = Math.round(amount);
   before.style.clipPath = "inset(0 " + (100 - amount) + "% 0 0)";
   handle.style.left = amount + "%";
+  range.setAttribute(
+    "aria-valuetext",
+    "До мойки " + range.value + "%, после " + (100 - range.value) + "%",
+  );
+  comparison.classList.toggle("after-only", amount < 12);
+  comparison.classList.toggle("before-only", amount > 88);
 }
 range.oninput = () => setComparison(+range.value);
-let frame, bounds;
+let frame, bounds, touchStart;
 function drag(e) {
-  if (!range.hasPointerCapture(e.pointerId)) return;
+  if (!comparison.hasPointerCapture(e.pointerId)) return;
+  if (touchStart) {
+    const dx = Math.abs(e.clientX - touchStart.x),
+      dy = Math.abs(e.clientY - touchStart.y);
+    if (dy > 6 && dy > dx) return;
+    if (dx < 6 && e.type !== "pointerup") return;
+    touchStart = null;
+  }
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() =>
     setComparison(((e.clientX - bounds.left) / bounds.width) * 100),
   );
 }
-range.onpointerdown = (e) => {
+comparison.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
   e.preventDefault();
   range.focus({ preventScroll: true });
-  bounds = range.getBoundingClientRect();
-  range.setPointerCapture(e.pointerId);
-  drag(e);
+  bounds = comparison.getBoundingClientRect();
+  comparison.setPointerCapture(e.pointerId);
+  touchStart =
+    e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null;
+  if (!touchStart) drag(e);
 };
-range.onpointermove = drag;
-range.onpointerup = drag;
+comparison.onpointermove = drag;
+comparison.onpointerup = drag;
+comparison.onpointercancel = () => {
+  touchStart = null;
+  cancelAnimationFrame(frame);
+};
 setComparison(range.value);
 
 const questions = all("#faq button");
@@ -412,7 +530,23 @@ phone.onblur = () => {
     .match(/^(?:\+?375|80)?(\d{2})(\d{3})(\d\d)(\d\d)$/);
   if (v) phone.value = "+375 (" + v[1] + ") " + v.slice(2).join("-");
 };
-form.addEventListener("input", () => {
+const messages = {
+  service: "Выберите услугу",
+  name: "Укажите имя",
+  phone: "Введите номер телефона",
+  car: "Укажите марку и модель",
+};
+for (const field of form.querySelectorAll("[required]")) {
+  const hint = document.createElement("small");
+  hint.id = field.name + "-error";
+  hint.className = "field-error";
+  field.setAttribute("aria-describedby", hint.id);
+  field.after(hint);
+}
+form.addEventListener("input", (e) => {
+  e.target.setCustomValidity("");
+  e.target.removeAttribute("aria-invalid");
+  if (e.target.required) $("#" + e.target.name + "-error").textContent = "";
   if (!send.disabled) {
     status.textContent = "";
     delete form.dataset.state;
@@ -421,15 +555,18 @@ form.addEventListener("input", () => {
 });
 form.addEventListener(
   "invalid",
-  () => {
+  (e) => {
     form.dataset.state = "error";
-    status.textContent = "Проверьте выделенное поле.";
+    status.textContent = e.target.validity.customError
+      ? e.target.validationMessage
+      : "Заполните обязательные поля.";
+    e.target.setAttribute("aria-invalid", "true");
+    $("#" + e.target.name + "-error").textContent = e.target.validity
+      .customError
+      ? e.target.validationMessage
+      : messages[e.target.name];
   },
   true,
-);
-phone.addEventListener("input", () => phone.setCustomValidity(""));
-form.elements.name.addEventListener("input", () =>
-  form.elements.name.setCustomValidity(""),
 );
 const send = $("form .hot");
 form.onsubmit = async (e) => {
@@ -439,11 +576,15 @@ form.onsubmit = async (e) => {
     error = validate(data);
   if (error) {
     form.dataset.state = "error";
-    const field = error.includes("номер")
-      ? phone
-      : error.includes("имя буквами")
-        ? form.elements.name
-        : null;
+    const field =
+      [form.elements.name, phone, form.elements.car].find(
+        (el) => !el.value.trim(),
+      ) ||
+      (error.includes("номер")
+        ? phone
+        : error.includes("имя буквами")
+          ? form.elements.name
+          : null);
     if (field) {
       field.setCustomValidity(error);
       field.reportValidity();
@@ -453,7 +594,7 @@ form.onsubmit = async (e) => {
   }
   if (!live) {
     show(
-      '<h3 id="title">Предпросмотр заявки</h3><p id="summary"></p><small>Демо-режим. Данные остались в браузере. Визит не забронирован.</small><p><button class="under" id="edit">Вернуться к форме</button></p>',
+      '<h3 id="title">Проверьте заявку</h3><p id="summary"></p><small>Демо-режим. Данные остались в браузере. Визит не забронирован.</small><div class="demo-actions"><button class="btn" id="confirm">Завершить демо</button><button class="under" id="edit">Изменить</button></div>',
     );
     $("#summary").textContent = [
       data.car,
@@ -464,6 +605,19 @@ form.onsubmit = async (e) => {
       .filter(Boolean)
       .join("\n");
     $("#edit").onclick = () => dialog.close();
+    $("#confirm").onclick = () => {
+      const price = $("#estimate").textContent;
+      form.reset();
+      estimate();
+      $("article").innerHTML =
+        '<div class="receipt">' +
+        img("carrera", "Красный Porsche 911 после ухода") +
+        '<h3 id="title">Демозаявка оформлена</h3><div class="line"><strong></strong><span></span></div><p>В студии мастер позвонил бы вам для согласования времени. В деморежиме данные не отправлены, визит не забронирован.</p><button class="btn" id="done">Готово</button></div>';
+      $(".receipt strong").textContent = data.service;
+      $(".receipt span").textContent = price;
+      $("#done").onclick = () => dialog.close();
+      $("#done").focus();
+    };
     return;
   }
   form.dataset.state = "loading";

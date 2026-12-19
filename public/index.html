@@ -48,20 +48,32 @@
           alt="Мастер моет красный Porsche 911"
         />
         <div class="wrap">
-          <h1>Детейлинг<br />в Минске</h1>
+          <span class="eyebrow">Automotive Detailing Studio</span>
+          <h1>Детейлинг<br /><em>в Минске</em></h1>
           <p>Полировка, химчистка и защита кузова</p>
-          <a class="btn" href="#contact">Записаться</a>
+          <a class="btn" href="#contact">Записаться</a
+          ><a href="#services" class="scroll" aria-label="Перейти к услугам"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2V22M4 13L12 21L20 13" /></svg
+          ></a>
         </div>
       </section>
       <section class="wrap block" id="services">
         <div id="prices">
-          <h2>Услуги</h2>
+          <h2>Услуги и цены</h2>
+          <button
+            class="under"
+            id="compact"
+            aria-controls="list"
+            aria-pressed="false"
+          >
+            Краткий прайс
+          </button>
           <p class="note">
             Цены для примера. Точную стоимость согласуем после осмотра.
           </p>
         </div>
         <div id="list" aria-label="Выбор услуги" role="group"></div>
-        <div id="preview" aria-live="polite"></div>
       </section>
       <section id="guide" class="tone">
         <div class="wrap line">
@@ -71,21 +83,18 @@
           <a class="btn" href="#contact" data-book>Записаться</a>
         </div>
       </section>
-      <section class="wrap block" id="about">
-        <div>
-          <h2>Студия</h2>
-          <div id="phases" role="group" aria-label="Этапы работы">
-            <button>Осмотр</button><button>Пробный участок</button
-            ><button>Проверка</button>
+      <section id="about">
+        <div class="wrap block">
+          <div>
+            <h2>В студии</h2>
+            <div id="phases" role="group" aria-label="Этапы работы">
+              <button>Осмотр</button><button>Подготовка</button
+              ><button>Проверка</button>
+            </div>
           </div>
+          <div id="story" aria-live="polite"></div>
+          <div id="process"></div>
         </div>
-        <div id="story" aria-live="polite"></div>
-        <img
-          id="process"
-          loading="lazy"
-          src="assets/images/gauge.webp"
-          alt="Замер толщины покрытия"
-        />
       </section>
       <section class="wrap block" id="work">
         <div class="line">
@@ -103,7 +112,8 @@
           <div>
             <h2>До и после<br />мойки</h2>
             <p>
-              Потяните разделитель, чтобы сравнить состояние кузова Audi RS6.
+              Перемещайте разделитель или коснитесь снимка, чтобы сравнить
+              состояние кузова Audi RS6.
             </p>
             <small>Демонстрационные кадры</small>
           </div>
@@ -116,7 +126,9 @@
               loading="lazy"
               src="assets/images/before.webp"
               alt="Audi RS6 до мойки"
-            /><i></i
+            /><i aria-hidden="true"
+              ><svg viewBox="0 0 24 24">
+                <path d="M8 6l-6 6 6 6M16 6l6 6-6 6" /></svg></i
             ><input aria-label="Доля кадра до мойки" type="range" value="50" />
           </div>
         </div>
@@ -159,7 +171,7 @@
             <a class="under" data-tg hidden>Telegram</a>
             <p class="note" id="demo"></p>
           </div>
-          <form method="post" action="/api/book">
+          <form tabindex="-1" method="post" action="/api/book">
             <div class="service-field">
               <div id="selection"></div>
               <label
@@ -209,7 +221,7 @@
             />
 
             <div class="submit-row">
-              <button class="btn hot" disabled>Посмотреть заявку</button
+              <button class="btn hot" disabled>Проверить заявку</button
               ><button type="button" id="privacy">Обработка данных</button>
             </div>
             <small role="status"></small>
@@ -247,6 +259,7 @@
           src="assets/images/carrera.webp"
           alt="Porsche 911"
         />
+        <div id="film" role="group" aria-label="Выбрать фотографию"></div>
         <div class="actions">
           <span aria-live="polite"></span>
           <button aria-label="Назад" class="prev">
