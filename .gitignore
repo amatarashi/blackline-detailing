@@ -1,0 +1,9 @@
+node_modules/
+.env
+.taste-skill/
+*.log
+
+.impeccable/
+portfolio/
+portfolio-v5/
+portfolio-v6/

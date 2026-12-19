@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BLACKLINE DETAILING | Детейлинг в Минске</title>
+    <meta
+      name="description"
+      content="Полировка кузова, химчистка салона, керамика и защитная плёнка в Минске. Сравните виды ухода и ориентировочные цены в BYN."
+    />
+    <meta property="og:title" content="BLACKLINE DETAILING | Минск" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="Детейлинг, уход за салоном и защита кузова. Демонстрационный проект."
+    />
+    <meta
+      property="og:image"
+      content="https://amatarashi.github.io/blackline-detailing/assets/images/rosso.webp"
+    />
+    <link rel="icon" href="assets/b.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#home">BLACKLINE<small>DETAILING</small></a>
+        <a class="under" href="#guide">Подобрать уход</a>
+        <button
+          id="menu"
+          aria-expanded="false"
+          aria-controls="nav"
+          aria-label="Меню"
+        ></button>
+        <nav id="nav">
+          <a href="#services">Услуги и цены</a><a href="#about">Студия</a
+          ><a href="#work">Работы</a><a href="#faq">Вопросы</a
+          ><a href="#contact">Контакты</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section id="home">
+        <img
+          fetchpriority="high"
+          src="assets/images/rosso.webp"
+          alt="Мастер моет красный Porsche 911"
+        />
+        <div class="wrap">
+          <h1>Детейлинг<br />в Минске</h1>
+          <p>Полировка, химчистка и защита кузова</p>
+          <a class="btn" href="#contact">Записаться</a>
+        </div>
+      </section>
+      <section class="wrap block" id="services">
+        <div id="prices">
+          <h2>Услуги</h2>
+          <p class="note">
+            Цены для примера. Точную стоимость согласуем после осмотра.
+          </p>
+        </div>
+        <div id="list" aria-label="Выбор услуги" role="group"></div>
+        <div id="preview" aria-live="polite"></div>
+      </section>
+      <section id="guide" class="tone">
+        <div class="wrap line">
+          <label for="goals">Подобрать уход</label
+          ><select id="goals" aria-label="Что хотите изменить?"></select>
+          <div id="result" aria-live="polite"></div>
+          <a class="btn" href="#contact" data-book>Записаться</a>
+        </div>
+      </section>
+      <section class="wrap block" id="about">
+        <div>
+          <h2>Студия</h2>
+          <div id="phases" role="group" aria-label="Этапы работы">
+            <button>Осмотр</button><button>Пробный участок</button
+            ><button>Проверка</button>
+          </div>
+        </div>
+        <div id="story" aria-live="polite"></div>
+        <img
+          id="process"
+          loading="lazy"
+          src="assets/images/gauge.webp"
+          alt="Замер толщины покрытия"
+        />
+      </section>
+      <section class="wrap block" id="work">
+        <div class="line">
+          <h2>Работы студии</h2>
+          <div id="filters"></div>
+        </div>
+        <div class="grid" id="photos"></div>
+        <div class="line">
+          <small>Изображения созданы с помощью ИИ для демонстрации.</small
+          ><button class="under" id="more" aria-controls="photos"></button>
+        </div>
+      </section>
+      <section id="wash" class="tone">
+        <div class="wrap block split">
+          <div>
+            <h2>До и после<br />мойки</h2>
+            <p>
+              Потяните разделитель, чтобы сравнить состояние кузова Audi RS6.
+            </p>
+            <small>Демонстрационные кадры</small>
+          </div>
+          <div id="compare">
+            <img
+              loading="lazy"
+              src="assets/images/washed.webp"
+              alt="Чистый Audi RS6"
+            /><img
+              loading="lazy"
+              src="assets/images/before.webp"
+              alt="Audi RS6 до мойки"
+            /><i></i
+            ><input aria-label="Доля кадра до мойки" type="range" value="50" />
+          </div>
+        </div>
+      </section>
+      <section class="wrap block split" id="quality">
+        <img
+          loading="lazy"
+          src="assets/images/water.webp"
+          alt="Капли воды на покрытии Porsche"
+        />
+        <div>
+          <h2>Контроль качества</h2>
+          <p>
+            После полировки меняем угол света, чтобы увидеть оставшиеся следы на
+            лаке. После оклейки проверяем края плёнки на изгибах и стыках.
+          </p>
+        </div>
+      </section>
+      <section id="faq" class="wrap block split">
+        <div>
+          <h2>Частые вопросы</h2>
+          <p>Не знаете, что выбрать?</p>
+          <a class="under" href="#guide">Подобрать уход</a>
+        </div>
+        <div class="questions"></div>
+      </section>
+      <section id="contact" class="tone">
+        <div class="wrap block split">
+          <div id="steps">
+            <h2>Как записаться</h2>
+            <ol>
+              <li>Выберите услугу</li>
+              <li>Укажите автомобиль и контакты</li>
+              <li>Дождитесь звонка мастера</li>
+            </ol>
+            <strong>Минск, Беларусь</strong>
+            <div id="address"></div>
+            <div id="hours"></div>
+            <div data-phone hidden></div>
+            <a class="under" data-tg hidden>Telegram</a>
+            <p class="note" id="demo"></p>
+          </div>
+          <form method="post" action="/api/book">
+            <div class="service-field">
+              <div id="selection"></div>
+              <label
+                >Услуга<select id="service" name="service" required>
+                  <option value="">Выберите услугу</option>
+                </select></label
+              ><output for="service" id="estimate"></output>
+            </div>
+            <label
+              >Имя<input
+                name="name"
+                autocomplete="given-name"
+                maxlength="60"
+                required
+            /></label>
+            <label
+              >Телефон<input
+                type="tel"
+                autocomplete="tel"
+                name="phone"
+                placeholder="+375 (29) 123-45-67"
+                maxlength="25"
+                required
+            /></label>
+            <label
+              >Марка и модель<input
+                placeholder="Porsche 911"
+                autocomplete="off"
+                name="car"
+                maxlength="100"
+                required
+            /></label>
+
+            <label
+              >Комментарий (по желанию)<textarea
+                rows="1"
+                name="comment"
+                maxlength="1000"
+              ></textarea>
+            </label>
+            <input
+              name="website"
+              tabindex="-1"
+              aria-hidden="true"
+              autocomplete="off"
+              class="trap"
+            />
+
+            <div class="submit-row">
+              <button class="btn hot" disabled>Посмотреть заявку</button
+              ><button type="button" id="privacy">Обработка данных</button>
+            </div>
+            <small role="status"></small>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap line">
+        <a class="brand" href="#home">BLACKLINE<small>DETAILING</small></a
+        ><span>© <time></time> Проект для портфолио</span
+        ><a class="under" href="#home">Наверх</a>
+      </div>
+    </footer>
+    <dialog id="detail" aria-labelledby="title">
+      <button aria-label="Закрыть" class="close" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5L19 19M19 5L5 19" />
+        </svg>
+      </button>
+      <article></article>
+    </dialog>
+    <dialog id="zoom" aria-label="Просмотр работ">
+      <div class="viewer">
+        <div class="toolbar">
+          <b></b
+          ><button aria-label="Закрыть" class="close" autofocus>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5L19 19M19 5L5 19" />
+            </svg>
+          </button>
+        </div>
+        <img
+          loading="lazy"
+          src="assets/images/carrera.webp"
+          alt="Porsche 911"
+        />
+        <div class="actions">
+          <span aria-live="polite"></span>
+          <button aria-label="Назад" class="prev">
+            <svg viewBox="0 0 24 24">
+              <path d="M22 12H2L10 4M2 12L10 20" />
+            </svg></button
+          ><button aria-label="Вперёд" class="next">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12H22L14 4M22 12L14 20" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
