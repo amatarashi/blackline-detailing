@@ -729,7 +729,16 @@ dialog ol {
 }
 @media (max-width: 740px) {
   :root {
-    --bar: 64px;
+    --bar: 56px;
+  }
+  /* Cover content behind translucent browser controls without moving the links. */
+  header::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: calc(96px + env(safe-area-inset-top, 0px));
+    background: var(--paper);
+    pointer-events: none;
   }
   .bar {
     gap: 9px;
@@ -751,8 +760,8 @@ dialog ol {
   }
   #home img {
     position: static;
-    height: clamp(235px, 64vw, 360px);
-    object-position: 92% center;
+    height: auto;
+    object-fit: contain;
   }
   #home .wrap {
     padding: 30px 0 25px;
@@ -1370,9 +1379,6 @@ form [aria-invalid="true"] {
   }
   #home .wrap {
     padding-top: 24px;
-  }
-  #home img {
-    height: clamp(250px, 72vw, 375px);
   }
   .actions {
     gap: 10px;
