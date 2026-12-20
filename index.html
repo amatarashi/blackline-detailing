@@ -20,8 +20,8 @@
       content="https://amatarashi.github.io/blackline-detailing/assets/images/rosso.webp"
     />
     <link rel="icon" href="assets/b.svg" />
-    <link rel="stylesheet" href="style.css?v=14" />
-    <script type="module" src="main.js"></script>
+    <link rel="stylesheet" href="style.css?v=15" />
+    <script type="module" src="main.js?v=15"></script>
   </head>
   <body>
     <header>
@@ -118,6 +118,15 @@
               Перемещайте разделитель или коснитесь снимка, чтобы сравнить
               состояние кузова Audi RS6.
             </p>
+            <div
+              class="switches"
+              id="views"
+              role="group"
+              aria-label="Вид сравнения"
+            >
+              <button value="100">До</button><button value="50">Поровну</button
+              ><button value="0">После</button>
+            </div>
             <small>Демонстрационные кадры</small>
           </div>
           <div id="compare">
@@ -144,10 +153,15 @@
         />
         <div>
           <h2>Контроль качества</h2>
-          <p>
-            После полировки меняем угол света, чтобы увидеть оставшиеся следы на
-            лаке. После оклейки проверяем края плёнки на изгибах и стыках.
-          </p>
+          <div
+            class="switches"
+            id="checks"
+            role="group"
+            aria-label="Что проверяем"
+          >
+            <button>Керамика</button><button>Лак</button><button>Плёнка</button>
+          </div>
+          <p aria-live="polite"></p>
         </div>
       </section>
       <section id="faq" class="wrap block split">
@@ -240,6 +254,11 @@
       </div>
     </footer>
     <dialog id="detail" aria-labelledby="title">
+      <div class="service-nav" hidden>
+        <button class="prev" aria-label="Предыдущая услуга">Назад</button>
+        <span aria-live="polite"></span>
+        <button class="next" aria-label="Следующая услуга">Далее</button>
+      </div>
       <button aria-label="Закрыть" class="close" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 5L19 19M19 5L5 19" />

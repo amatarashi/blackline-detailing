@@ -73,13 +73,19 @@ function choose(i, sync = true) {
   $("#result").innerHTML = `${name}<small>от ${price} BYN</small>`;
   $("#guide a").dataset.book = i;
 }
-all("#list button").forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      choose(i);
-      show(img(pictures[i], alts[i]) + serviceInfo(i));
-    }),
-);
+const serviceNav = $(".service-nav");
+let currentService;
+function browse(i) {
+  currentService = (i + services.length) % services.length;
+  serviceNav.querySelector("span").textContent =
+    currentService + 1 + " / " + services.length;
+  show(
+    img(pictures[currentService], alts[currentService]) +
+      serviceInfo(currentService),
+    true,
+  );
+}
+all("#list button").forEach((b, i) => (b.onclick = () => browse(i)));
 $("#compact").onclick = () => {
   const compact = $("#list").classList.toggle("compact");
   $("#compact").setAttribute("aria-pressed", compact);
@@ -108,26 +114,23 @@ const phases = [
   ],
 ];
 
-const phaseButtons = all("#phases button");
 phases.forEach(([title, copy, id, alt], i) => {
   $("#story").insertAdjacentHTML(
     "beforeend",
     `<div><span class="phase-number">0${i + 1}</span><h3>${title}</h3><p>${copy}</p></div>`,
   );
   $("#process").insertAdjacentHTML("beforeend", img(id, alt));
-  phaseButtons[i].onclick = () => phase(i);
 });
 function phase(i) {
-  phaseButtons.forEach((b, k) => {
-    b.setAttribute("aria-pressed", i === k);
+  phases.forEach((_, k) => {
     $("#story").children[k].setAttribute("aria-hidden", i !== k);
     $("#process").children[k].setAttribute("aria-hidden", i !== k);
   });
 }
-phase(0);
-function show(content) {
+function show(content, browsing = false) {
+  serviceNav.hidden = !browsing;
   $("article").innerHTML = content;
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
 document.addEventListener("click", (e) => {
@@ -141,9 +144,7 @@ document.addEventListener("click", (e) => {
   if (a?.hasAttribute("data-book")) {
     e.preventDefault();
     if (location.hash !== "#contact") history.pushState(null, "", "#contact");
-    select.value = services[a.dataset.book][0];
-    select.dispatchEvent(new Event("input", { bubbles: true }));
-    estimate();
+    choose(+a.dataset.book);
     dialog.close();
 
     form.focus({ preventScroll: true });
@@ -391,10 +392,11 @@ function slide(i) {
     " / " +
     String(visible.length).padStart(2, "0");
 }
-function controls(el, change) {
+function controls(el, surface, change) {
   el.querySelector(".prev").onclick = () => change(-1);
   el.querySelector(".next").onclick = () => change(1);
   el.onkeydown = (e) => {
+    if (el === dialog && serviceNav.hidden) return;
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       change(e.key === "ArrowLeft" ? -1 : 1);
@@ -402,8 +404,10 @@ function controls(el, change) {
         $("#film").children[photo].focus({ preventScroll: true });
     }
   };
+  swipe(surface, change);
+}
+function swipe(surface, change) {
   let x, y;
-  const surface = el.querySelector(".viewer > img");
   surface.ontouchstart = (e) => {
     x = e.touches.length === 1 ? e.touches[0].clientX : null;
     y = e.touches[0].clientY;
@@ -416,11 +420,59 @@ function controls(el, change) {
       change(dx < 0 ? 1 : -1);
   };
 }
-controls(zoom, (d) => slide(photo + d));
+controls(zoom, $("#zoom .viewer > img"), (d) => slide(photo + d));
+controls(dialog, $("#detail article"), (d) => {
+  if (!serviceNav.hidden) browse(currentService + d);
+});
+
+function switchPhotos(group, surface, activate) {
+  const buttons = all(group + " button");
+  let current = 0;
+  function selectPhoto(i) {
+    current = (i + buttons.length) % buttons.length;
+    buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === current));
+    activate(current);
+  }
+  buttons.forEach((button, i) => (button.onclick = () => selectPhoto(i)));
+  $(group).onkeydown = (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    selectPhoto(current + (e.key === "ArrowLeft" ? -1 : 1));
+    buttons[current].focus({ preventScroll: true });
+  };
+  swipe($(surface), (d) => selectPhoto(current + d));
+  selectPhoto(0);
+}
+switchPhotos("#phases", "#process", phase);
+const checks = [
+  [
+    "water",
+    alts[2],
+    "Смачиваем кузов и смотрим, как вода собирается в капли. Если на участке остаётся сплошная водяная плёнка, проверяем его повторно.",
+  ],
+  [
+    "inspect",
+    "Проверка лака под лампой",
+    "После полировки меняем угол света. Так легче заметить тонкие царапины и следы полировального круга.",
+  ],
+  [
+    "ppf",
+    alts[3],
+    "После оклейки осматриваем края плёнки на изгибах и стыках. Проверяем, нет ли пузырей, складок и отслоений.",
+  ],
+];
+switchPhotos("#checks", "#quality img", (i) => {
+  const [id, alt, copy] = checks[i];
+  const photo = $("#quality img");
+  photo.src = "assets/images/" + id + ".webp";
+  photo.alt = alt;
+  $("#quality p").textContent = copy;
+});
 zoom.onclose = () => {
   delete zoom.dataset.viewing;
   zoom.querySelector(".previous-frame")?.remove();
 };
+const views = all("#views button");
 const comparison = $("#compare");
 const range = $("#compare input");
 const before = $("#compare img+img"),
@@ -429,6 +481,9 @@ const before = $("#compare img+img"),
 function setComparison(value) {
   const amount = Math.max(0, Math.min(100, value));
   range.value = Math.round(amount);
+  views.forEach((button) =>
+    button.setAttribute("aria-pressed", button.value === range.value),
+  );
   before.style.clipPath = "inset(0 " + (100 - amount) + "% 0 0)";
   handle.style.left = amount + "%";
   range.setAttribute(
@@ -438,7 +493,17 @@ function setComparison(value) {
   comparison.classList.toggle("after-only", amount < 12);
   comparison.classList.toggle("before-only", amount > 88);
 }
-range.oninput = () => setComparison(+range.value);
+views.forEach(
+  (button) =>
+    (button.onclick = () => {
+      comparison.classList.add("preset");
+      setComparison(+button.value);
+    }),
+);
+range.oninput = () => {
+  comparison.classList.remove("preset");
+  setComparison(+range.value);
+};
 let frame, bounds, touchStart;
 function drag(e) {
   if (!comparison.hasPointerCapture(e.pointerId)) return;
@@ -457,6 +522,7 @@ function drag(e) {
 comparison.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
   e.preventDefault();
+  comparison.classList.remove("preset");
   range.focus({ preventScroll: true });
   bounds = comparison.getBoundingClientRect();
   comparison.setPointerCapture(e.pointerId);
