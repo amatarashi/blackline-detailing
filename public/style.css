@@ -930,16 +930,6 @@ h1 em {
   font-weight: 650;
   color: var(--red);
 }
-.scroll {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  bottom: 4%;
-  left: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #19181873;
-}
 #prices {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -1100,9 +1090,6 @@ form [aria-invalid="true"] {
   #list button:is(:hover, :focus-visible) img {
     filter: brightness(0.9);
   }
-  .scroll:hover {
-    background: var(--paper);
-  }
 }
 @media (min-width: 741px) {
   .grid {
@@ -1144,10 +1131,6 @@ form [aria-invalid="true"] {
   }
 }
 @media (min-width: 741px) and (max-width: 960px) {
-  .scroll {
-    left: 0;
-    bottom: 3%;
-  }
   #home {
     height: max(316px, 40vw);
   }
@@ -1180,11 +1163,6 @@ form [aria-invalid="true"] {
     max-width: none;
     margin: 12px 0 20px;
     font-size: 15px;
-  }
-  .scroll {
-    left: auto;
-    right: 0;
-    bottom: 26px;
   }
   #prices h2 {
     font-size: clamp(26px, 7vw, 38px);
@@ -1234,7 +1212,7 @@ form [aria-invalid="true"] {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #home .wrap > *:not(.scroll),
+  #home .wrap > *,
   form[data-state="error"] [role="status"],
   #menu[aria-expanded="true"] + nav {
     animation: rise 0.24s ease-out;
