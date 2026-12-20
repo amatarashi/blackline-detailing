@@ -1486,3 +1486,80 @@ form :is(input, textarea, select) {
     padding-block: 4px;
   }
 }
+.switches,
+.service-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: clamp(14px, 1.05vw, 18px);
+  font-weight: 700;
+}
+.switches {
+  margin: 18px 0;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--rule);
+}
+.switches button {
+  min-height: 44px;
+  padding-inline: clamp(8px, 1.15vw, 22px);
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.switches button[aria-pressed="true"] {
+  background: var(--red);
+  color: var(--paper);
+}
+.service-nav {
+  float: left;
+  font-variant-numeric: tabular-nums;
+}
+.service-nav button {
+  width: auto;
+  min-width: 44px;
+  color: var(--red);
+}
+.service-nav span {
+  font-weight: 550;
+}
+#detail article {
+  clear: both;
+}
+#process,
+#quality img,
+.service-nav:not([hidden]) ~ article > img {
+  touch-action: pan-y pinch-zoom;
+}
+#quality p {
+  min-height: 6em;
+}
+@media (hover: hover) {
+  .switches button[aria-pressed="false"]:hover {
+    background: #62001f16;
+  }
+  .service-nav button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #compare.preset img + img {
+    transition: clip-path 0.38s ease-in-out;
+  }
+  #compare.preset i {
+    transition: left 0.38s ease-in-out;
+  }
+  .service-nav:not([hidden]) ~ article > img {
+    animation: appear 0.24s ease-out;
+  }
+}
+@media (max-width: 960px) {
+  .switches button {
+    padding-inline: 8px;
+  }
+  .service-nav {
+    gap: 12px;
+  }
+}
