@@ -9,7 +9,7 @@ const form = $("form"),
 function img(id, alt, preview = false) {
   const sizes =
     preview && String(id).endsWith("1860")
-      ? `srcset="assets/images/${id.replace("1860", "1000")}.webp 1000w, assets/images/${id}.webp 1860w" sizes="(max-width:680px) 88vw, 52vw"`
+      ? `srcset="assets/images/${id.replace("1860", "1000")}.webp 1000w, assets/images/${id}.webp 1860w" sizes="(max-width:680px) 91vw, 70vw"`
       : "";
   return `<img loading="lazy" src="assets/images/${id}.webp" ${sizes} alt="${alt}">`;
 }
@@ -17,15 +17,15 @@ const alts = [
   "Полировальная машинка на капоте",
   "Кожаное сиденье",
   "Капли воды на лаке",
-  "Оклейка фары",
-  "Мойка колеса Porsche",
-  "Porsche после комплексного ухода",
+  "Оклейка передней части автомобиля",
+  "Мойка кузова",
+  "Audi после комплексного ухода",
 ];
 const book = (i) =>
   `<a href="#contact" class="btn" data-book="${i}">Записаться</a>`;
 function estimate() {
   const i = select.selectedIndex - 1;
-  $("#selection").innerHTML = i >= 0 ? img(pictures[i], alts[i]) : "";
+  $("#selection").innerHTML = i >= 0 ? img(i, alts[i]) : "";
   progress();
   const selected = services.find(([name]) => name === select.value);
   $("#estimate").textContent = selected ? "от " + selected[1] + " BYN" : "";
@@ -44,7 +44,7 @@ function serviceInfo(i) {
   const [name, price, , description, steps] = services[i];
   return `<h3 id="title">${name}</h3><p>${description}</p><ol>${steps.map((step) => `<li>${step}</li>`).join("")}</ol><div class="reserve"><strong>от ${price} BYN</strong>${book(i)}</div>`;
 }
-const pictures = ["polish", "seat", "water", "ppf", "foam", "carrera"];
+
 const goals = [
   "Вернуть блеск кузову",
   "Очистить салон",
@@ -59,7 +59,7 @@ services.forEach(([name, price, short], i) => {
   picker.add(new Option(goals[i], i));
   $("#list").insertAdjacentHTML(
     "beforeend",
-    `<button aria-haspopup="dialog"><span class="visual">${img(pictures[i], "")}</span><span class="service-name">${name}</span><small>от ${price} BYN</small><span class="description">${short}</span></button>`,
+    `<button aria-haspopup="dialog"><span class="visual">${img(i, "")}</span><span class="service-name">${name}</span><small>от ${price} BYN</small><span class="description">${short}</span></button>`,
   );
 });
 function choose(i, sync = true) {
@@ -80,12 +80,25 @@ function browse(i) {
   serviceNav.querySelector("span").textContent =
     currentService + 1 + " / " + services.length;
   show(
-    img(pictures[currentService], alts[currentService]) +
-      serviceInfo(currentService),
+    img(currentService, alts[currentService]) + serviceInfo(currentService),
     true,
   );
 }
-all("#list button").forEach((b, i) => (b.onclick = () => browse(i)));
+const preview = $("#preview");
+const rows = all("#list button");
+function previewService(i) {
+  rows.forEach((row, k) => row.classList.toggle("current", i === k));
+  preview.setAttribute("aria-label", "Подробнее: " + services[i][0]);
+  preview.innerHTML = img(i, alts[i]) + "<span>" + services[i][0] + "</span>";
+  preview.onclick = () => browse(i);
+}
+rows.forEach((row, i) => {
+  row.onpointerenter = row.onfocus = () => {
+    if (!row.classList.contains("current")) previewService(i);
+  };
+  row.onclick = () => browse(i);
+});
+previewService(0);
 $("#compact").onclick = () => {
   const compact = $("#list").classList.toggle("compact");
   $("#compact").setAttribute("aria-pressed", compact);
@@ -117,7 +130,7 @@ const phases = [
 phases.forEach(([title, copy, id, alt], i) => {
   $("#story").insertAdjacentHTML(
     "beforeend",
-    `<div><span class="phase-number">0${i + 1}</span><h3>${title}</h3><p>${copy}</p></div>`,
+    `<div><h3>${title}</h3><p>${copy}</p></div>`,
   );
   $("#process").insertAdjacentHTML("beforeend", img(id, alt));
 });
@@ -237,17 +250,17 @@ addEventListener("resize", scrollState);
 scrollState();
 const gallery = [
   ["silver1860", "Porsche 911 Turbo S", 1],
-  ["seat", "Салон Porsche 911", 2],
-  ["carrera", "Porsche 911", 1],
-  [8, "Оптика Porsche", 1],
-  [9, "Салон Porsche 911", 2],
   [7, "Mercedes-Benz", 3],
-  ["rain1860", "Капот Porsche", 3],
   [6, "BMW M4", 4],
+  ["leather1860", "Кожаная обивка сидений", 2],
+  [9, "Салон Porsche 911", 2],
+  [8, "Оптика Porsche", 1],
+  ["rain1860", "Капли на капоте", 3],
   [10, "Корпус зеркала", 4],
-  ["leather1860", "Кожаные сиденья", 2],
-  [11, "Porsche 911", 1],
-  ["blackline1774", "Porsche 911", 4],
+  [11, "Классический Porsche 911", 1],
+  ["carrera", "Porsche 911 Carrera", 1],
+  ["seat", "Боковая поддержка кресла", 2],
+  ["blackline1774", "Porsche 911 в студии", 4],
 ];
 const categories = [
   "Все",
@@ -260,18 +273,18 @@ const categories = [
 const more = $("#more");
 function expandPhotos(expanded) {
   const buttons = all("#photos button");
-  more.hidden = buttons.length <= 2;
+  more.hidden = buttons.length <= 3;
   more.setAttribute("aria-expanded", expanded);
   more.textContent = expanded
     ? "Свернуть"
     : "Все фотографии (" + buttons.length + ")";
-  buttons.slice(2).forEach((b) => (b.hidden = !expanded));
+  buttons.slice(3).forEach((b) => (b.hidden = !expanded));
 }
 more.onclick = () => {
   const expand = more.getAttribute("aria-expanded") !== "true";
   expandPhotos(expand);
   trackDestination("#work");
-  if (expand) all("#photos button")[2].focus();
+  if (expand) all("#photos button")[3].focus();
   else $("#work").scrollIntoView();
 };
 let visible,
@@ -281,25 +294,24 @@ function filter(n) {
     el.setAttribute("aria-pressed", i === n),
   );
   visible = gallery.filter((item) => !n || item[2] === n);
-  const grid = $(".grid");
-
-  grid.innerHTML = visible
-    .map(
-      ([id, name, c]) =>
-        `<button aria-haspopup="dialog"><span class="frame">${img(id, name, true)}</span><span class="caption">${name}<small>${categories[c]}</small></span></button>`,
-    )
-    .join("");
+  const frames = visible.map(
+    ([id, name, c]) =>
+      `<button aria-haspopup="dialog"><span class="frame">${img(id, name, true)}</span><span class="caption">${name}<small>${categories[c]}</small></span></button>`,
+  );
+  $(".lead").hidden = n !== 0;
+  $(".lead").innerHTML = n ? "" : frames.splice(0, 3).join("");
+  $(".grid").innerHTML = frames.join("");
   $("#film").replaceChildren(
     ...visible.map(([id, name], i) => {
       const button = document.createElement("button");
       button.setAttribute("aria-label", i + 1 + ". " + name);
-      button.innerHTML = img(id, "");
+      button.innerHTML = img(String(id).replace("1860", "1000"), "");
       button.onclick = () => slide(i);
       return button;
     }),
   );
   expandPhotos(false);
-  all(".grid button").forEach(
+  all("#photos button").forEach(
     (b, i) =>
       (b.onclick = () => {
         zoom.showModal();
@@ -446,27 +458,36 @@ function switchPhotos(group, surface, activate) {
 switchPhotos("#phases", "#process", phase);
 const checks = [
   [
-    "water",
-    alts[2],
+    "Поведение воды",
+    "guide-2",
+    "Капли воды на чёрном кузове",
     "Смачиваем кузов и смотрим, как вода собирается в капли. Если на участке остаётся сплошная водяная плёнка, проверяем его повторно.",
   ],
   [
-    "inspect",
-    "Проверка лака под лампой",
+    "Проверка под светом",
+    "guide-0",
+    "Отражение световых линий на лаке",
     "После полировки меняем угол света. Так легче заметить тонкие царапины и следы полировального круга.",
   ],
   [
-    "ppf",
-    alts[3],
+    "Края и стыки",
+    "guide-3",
+    "Укладка плёнки на крыло",
     "После оклейки осматриваем края плёнки на изгибах и стыках. Проверяем, нет ли пузырей, складок и отслоений.",
   ],
 ];
-switchPhotos("#checks", "#quality img", (i) => {
-  const [id, alt, copy] = checks[i];
-  const photo = $("#quality img");
-  photo.src = "assets/images/" + id + ".webp";
-  photo.alt = alt;
-  $("#quality p").textContent = copy;
+checks.forEach(([label, id, alt, copy]) => {
+  $(".samples").insertAdjacentHTML("beforeend", img(id, alt));
+  $(".notes").insertAdjacentHTML(
+    "beforeend",
+    "<p><strong>" + label + "</strong>" + copy + "</p>",
+  );
+});
+switchPhotos("#checks", ".samples", (i) => {
+  checks.forEach((_, k) => {
+    $(".samples").children[k].setAttribute("aria-hidden", i !== k);
+    $(".notes").children[k].setAttribute("aria-hidden", i !== k);
+  });
 });
 zoom.onclose = () => {
   delete zoom.dataset.viewing;
@@ -475,8 +496,7 @@ zoom.onclose = () => {
 const views = all("#views button");
 const comparison = $("#compare");
 const range = $("#compare input");
-const before = $("#compare img+img"),
-  handle = $("#compare i");
+const before = $("#compare img+img");
 
 function setComparison(value) {
   const amount = Math.max(0, Math.min(100, value));
@@ -485,7 +505,7 @@ function setComparison(value) {
     button.setAttribute("aria-pressed", button.value === range.value),
   );
   before.style.clipPath = "inset(0 " + (100 - amount) + "% 0 0)";
-  handle.style.left = amount + "%";
+  comparison.style.setProperty("--split", amount + "%");
   range.setAttribute(
     "aria-valuetext",
     "До мойки " + range.value + "%, после " + (100 - range.value) + "%",
@@ -582,10 +602,14 @@ async function configure() {
   if (c.policy) $("#privacy").onclick = () => location.assign(c.policy);
   live = c.ready === true;
   $("form .hot").disabled = false;
-  if (live) $("form .hot").textContent = "Оставить заявку";
-  else
+  if (live) {
+    $("form .hot").textContent = "Оставить заявку";
+    $("#steps li:last-child").textContent = "Дождитесь звонка мастера";
+  } else {
+    $("#steps h2").textContent = "Демозапись";
     $("#demo").textContent =
-      "Демо для портфолио. Введите тестовые данные, чтобы увидеть заявку без отправки.";
+      "Используйте тестовые данные. Заявка останется в браузере, время визита не бронируется.";
+  }
 }
 configure();
 estimate();
@@ -604,6 +628,7 @@ const messages = {
 };
 for (const field of form.querySelectorAll("[required]")) {
   const hint = document.createElement("small");
+  hint.setAttribute("aria-live", "polite");
   hint.id = field.name + "-error";
   hint.className = "field-error";
   field.setAttribute("aria-describedby", hint.id);

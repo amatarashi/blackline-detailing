@@ -20,8 +20,8 @@
       content="https://amatarashi.github.io/blackline-detailing/assets/images/rosso.webp"
     />
     <link rel="icon" href="assets/b.svg" />
-    <link rel="stylesheet" href="style.css?v=16" />
-    <script type="module" src="main.js?v=15"></script>
+    <link rel="stylesheet" href="style.css?v=17" />
+    <script type="module" src="main.js?v=17"></script>
   </head>
   <body>
     <header>
@@ -72,7 +72,10 @@
             Цены для примера. Точную стоимость согласуем после осмотра.
           </p>
         </div>
-        <div id="list" aria-label="Выбор услуги" role="group"></div>
+        <div class="catalog">
+          <button id="preview" aria-haspopup="dialog"></button>
+          <div id="list" aria-label="Выбор услуги" role="group"></div>
+        </div>
       </section>
       <section id="guide" class="tone">
         <div class="wrap line">
@@ -87,8 +90,9 @@
           <div>
             <h2>В студии</h2>
             <div id="phases" role="group" aria-label="Этапы работы">
-              <button>Осмотр</button><button>Подготовка</button
-              ><button>Проверка</button>
+              <button><span>01</span>Осмотр</button
+              ><button><span>02</span>Подготовка</button
+              ><button><span>03</span>Проверка</button>
             </div>
           </div>
           <div id="story" aria-live="polite"></div>
@@ -100,9 +104,13 @@
           <h2>Работы студии</h2>
           <div id="filters"></div>
         </div>
-        <div class="grid" id="photos"></div>
+        <div id="photos">
+          <div class="lead"></div>
+          <div class="grid"></div>
+        </div>
         <div class="line">
-          <small>Изображения созданы с помощью ИИ для демонстрации.</small
+          <small
+            >Демонстрационные работы. Изображения созданы с помощью ИИ.</small
           ><button class="under" id="more" aria-controls="photos"></button>
         </div>
       </section>
@@ -132,7 +140,7 @@
               alt="Чистый Audi RS6"
             /><img
               loading="lazy"
-              src="assets/images/before.webp"
+              src="assets/images/winter.webp"
               alt="Audi RS6 до мойки"
             /><i aria-hidden="true"
               ><svg viewBox="0 0 24 24">
@@ -141,13 +149,8 @@
           </div>
         </div>
       </section>
-      <section class="wrap block split" id="quality">
-        <img
-          loading="lazy"
-          src="assets/images/water.webp"
-          alt="Капли воды на покрытии Porsche"
-        />
-        <div>
+      <section class="wrap block" id="quality">
+        <div class="quality-head">
           <h2>Контроль качества</h2>
           <div
             class="switches"
@@ -157,7 +160,10 @@
           >
             <button>Керамика</button><button>Лак</button><button>Плёнка</button>
           </div>
-          <p aria-live="polite"></p>
+        </div>
+        <div class="inspection">
+          <div class="samples"></div>
+          <div class="notes" aria-live="polite"></div>
         </div>
       </section>
       <section id="faq" class="wrap block split">
@@ -175,7 +181,7 @@
             <ol>
               <li>Выберите услугу</li>
               <li>Укажите автомобиль и контакты</li>
-              <li>Дождитесь звонка мастера</li>
+              <li>Проверьте заявку</li>
             </ol>
             <strong>Минск, Беларусь</strong>
             <div id="address"></div>
@@ -210,7 +216,7 @@
                 required
             /></label>
             <label
-              >Марка и модель<input
+              >Марка и модель автомобиля<input
                 placeholder="Porsche 911"
                 autocomplete="off"
                 name="car"
@@ -265,7 +271,7 @@
     <dialog id="zoom" aria-label="Просмотр работ">
       <div class="viewer">
         <div class="toolbar">
-          <b></b
+          <b></b><small>Демо · ИИ</small
           ><button aria-label="Закрыть" class="close" autofocus>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 5L19 19M19 5L5 19" />
